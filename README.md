@@ -37,8 +37,9 @@ The ESP32 provides the **ESP32-Graph** Wi-Fi network. Join it in phone settings,
 | Directory | Contents |
 | --- | --- |
 | [app](app/) | Capacitor project, native code and tests |
-| [firmware](firmware/) | Firmware compatibility notes and location for Arduino sketches |
+| [firmware](firmware/) | ESP32 V4.5 reference sketch and build instructions |
 | [hardware](hardware/) | Bench hardware and electrical precautions |
+| [docs/preview](docs/preview/) | Original V4.5 browser demo with simulated data |
 | [docs/screenshots](docs/screenshots/) | Setup and monitor screenshots |
 
 ## Safety
