@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' ws:; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'">
+<meta name="theme-color" content="#ebedef">
+<title>Signal Studio · Monitor</title>
+<link rel="icon" type="image/svg+xml" href="/mark.svg">
+<link rel="stylesheet" href="/src/style.css">
+<script type="module" src="/src/main.ts"></script>
+</head>
+<body>
+<main id="setup" hidden aria-label="Setup">
+  <div id="guideTop">
+    <div id="progress" aria-hidden="true"></div>
+    <button id="skipSetup" aria-label="Skip setup">Skip</button>
+  </div>
+  <div id="stage">
+    <div id="art" aria-hidden="true"></div>
+  </div>
+  <div id="guideCopy">
+    <span id="stepName"></span>
+    <h1 tabindex="-1" id="guideTitle" aria-describedby="stepName"></h1>
+    <p id="instruction"></p>
+    <p id="safety"></p>
+    <div id="paths" hidden>
+      <button id="assembled">My board is already wired</button>
+      <button id="buildSensor">Help me wire my sensor</button>
+    </div>
+    <div id="wifiOptions" hidden>
+      <p id="setupStatus" role="status"></p>
+      <button id="setupCheck" class="quiet">Already joined? Check connection</button>
+      <details id="wifiGuide">
+        <summary>Connection help</summary>
+        <p id="accessHint"></p>
+        <p>Check board power. If the password changed, join manually in Wi-Fi settings, then check the connection.</p>
+        <p id="setupHost"></p>
+      </details>
+    </div>
+    <div id="permissionOptions" hidden>
+      <label class="switchrow" id="setupSwitch"><span id="switchText"></span><input type="checkbox" role="switch" id="allowMonitor"></label>
+      <p id="permissionStatus" role="status"></p>
+    </div>
+  </div>
+  <div class="setupNav">
+    <button id="secondary" class="quiet" hidden></button>
+    <div>
+      <button id="prevStep" aria-label="Previous step" hidden><svg viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button>
+      <button id="nextStep"><span id="nextLabel"></span><svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+    </div>
+  </div>
+</main>
+<main hidden id="monitor"><header><h1><svg width="36" height="36" viewBox="0 0 36 36"><circle cx="18" cy="18" r="18" fill="#e44e27"/><path d="M5 19H11L15 10L20 26L24 16L26 19H31" fill="none" stroke="white" stroke-width="2.4" stroke-linejoin="round"/></svg>Signal Studio</h1>
+<button id="state" aria-haspopup="dialog" title="Change signal source">Connecting</button></header>
+<div class=layout><section><div class=row><h2>Waveform</h2><select id=view aria-label=Signal><option>Filtered</option><option>Raw</option><option>RMS</option></select></div>
+<small><span id=source>Waiting for stream</span> · ADC counts / ms</small>
+<div id="scope">
+<canvas id=plot aria-label="Signal over time"></canvas>
+<div id="waiting" hidden>
+  <strong id="waitingTitle">Looking for your ESP32</strong>
+  <small id="waitingHint" role="status"></small>
+  <button id="quickJoin" hidden>Join ESP32-Graph</button>
+</div>
+</div>
+<div class=row style="margin-bottom:12px"><small>Time zoom</small><div class=row><button id=minus aria-label="Zoom out">−</button><button id=restore>Reset</button><button id=plus aria-label="Zoom in">+</button></div></div>
+<div id=scrub hidden><small>Browse paused signal · <span id=back></span></small><input type=range id=pan aria-label="Browse paused signal" min=0 step=1></div>
+<div class="row actions"><select id=span aria-label=Window><option value=100>100 ms</option><option value=250>250 ms</option><option value=500>0.5 s</option><option value=1000>1 s</option><option selected value=2000>2 s</option><option value=5000>5 s</option></select><button id=pause>Pause plot</button><button id=record disabled>Record</button></div>
+<small id=recInfo>Up to 5 min per recording</small><button hidden id=csv disabled>Save CSV<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v2q0 3 3 3h10q3 0 3-3v-2"/></svg></button></section>
+<aside><article><div class=row><h3>Signal activity</h3><small>40 ms RMS</small></div>
+<div class=meter><div class=row><b id=rms>—</b><small>Threshold <strong id=limit>350</strong></small></div><div class=track><div id=level></div></div></div></article>
+<details id="phoneAlerts"><summary><i style="background:#e34c25;color:white"><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10a7 7 0 0 1 14 0v3l2 4H3l2-4zM10 20q2 2 4 0"/></svg></i><span>Phone alerts</span><small id=enabled>Off</small></summary>
+<div class=alertbox>
+<label class=switchrow id="bgRow" hidden><span>Background monitoring<small id="bgHelp">Keep monitoring with the screen locked.</small></span><input type=checkbox role=switch id="bg"></label>
+<label class=switchrow><span>Enable alerts<small>Beep on qualifying events. Logging continues when off.</small></span><input type=checkbox role=switch id=arm></label>
+<label class=switchrow><span>Vibrate<small id=vhelp>Add a phone vibration to alerts and tests.</small></span><input type=checkbox role=switch id=vib></label>
+<button id=test><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4zM16 9q3 3 0 6M19 6q6 6 0 12"/></svg>Test beep</button><small>Try the current sound once, even with alerts off.</small>
+<p id=msg role=status>Start with low media volume. Keep Signal Studio visible.</p></div>
+<div id=controls><div id=basic></div><details style="border:0;background:white;border-radius:20px;padding:14px;margin-top:18px"><summary>Advanced settings</summary><div id=advanced></div></details></div></details>
+<details><summary><i><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h4m5 0h9M3 17h9m5 0h4M7 7a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0M12 17a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0"/></svg></i><span>Signal settings</span></summary>
+<button id="openBoard" aria-haspopup="dialog">Connect to ESP32</button>
+<button id="setupGuide">Setup guide</button>
+<button id="replayTour">Monitor tour</button>
+<p>These settings only change the graph. Recordings and alerts stay the same.</p>
+<div class=row style="margin-bottom:4px"><label for=zoom><b>Vertical gain</b></label><select id=zoom aria-describedby=gainHelp><option value=1>1×</option><option value=2>2×</option><option value=4>4×</option><option value=8>8×</option></select></div>
+<small id=gainHelp>Higher gain makes small peaks look taller. Lower it if the tips go off the graph.</small>
+<div style="margin-top:18px"><label for=gate><b>Filtered view deadband</b></label><output id=gateOut></output>
+<input id=gate aria-describedby=gateHelp type=range min=0 max=400 value=35 style="margin-bottom:4px">
+<small id=gateHelp>Slide right to flatten small wiggles near zero. Slide left to see more detail. Only affects Filtered view.</small></div>
+<p><b>Graph views</b><br>Raw shows the original readings. Filtered centers the trace and reduces small wiggles. RMS shows signal strength over 40 ms.</p>
+<small>The time menu sets how many seconds fit on the graph.</small>
+<p id=caption hidden></p>
+<details><summary>Stream readings</summary>
+<p><b>Latest ADC · <span id=adc>—</span></b><br>The newest raw reading, from 0 to 4095.</p>
+<p><b>Peak · <span id=peak>—</span></b><br>The largest swing from the baseline in the plotted window, before the deadband.</p>
+<p><b><span id=rate>—</span> samples/s</b><br>How many readings reach the app each second.</p>
+<small id=stats></small><p>Received counts samples in this session. Missed ticks are skipped sampling times. Buffer losses count samples overwritten before sending.</p></details>
+</details>
+<details><summary><i id="activityIcon"><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8q5 0 5 5v8q0 5-5 5H8q-5 0-5-5V8q0-5 5-5zM6 12h3l2-4 3 8 2-4h2"/></svg></i><span>Activity log</span><small id=entries>0</small></summary><div id=log></div><button id=events>Events CSV<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v2q0 3 3 3h10q3 0 3-3v-2"/></svg></button><p>Latest 100 events. Batch times come from your phone.</p>
+<details id="history"><summary>Saved recordings</summary>
+<p>Stored on this device. Export a CSV before clearing app data.</p><div id="sessions"></div></details></details></aside></div>
+<footer>Bench use only · Threshold crossings do not identify grinding.</footer></main>
+
+<dialog id="monitorTour" aria-label="Monitor tour" aria-modal="true">
+  <div id="tourBounds">
+    <div id="spotlight" aria-hidden="true"></div>
+    <div id="tourTip">
+      <div aria-live="polite" aria-atomic="true">
+        <small id="tourCount"></small>
+        <h3 id="tourTitle"></h3>
+        <p id="tourText"></p>
+      </div>
+      <div class="tourButtons">
+        <button id="tourSkip">Skip</button>
+        <button id="tourBack">Back</button>
+        <button id="tourNext" autofocus>Next</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="device" aria-labelledby="deviceTitle">
+  <form id="connection">
+    <div class="row"><h3 id="deviceTitle">Signal source</h3><button class="close" type="button" aria-label="Close">×</button></div>
+    <div id="wifiSetup" hidden>
+      <p>Power on the board and turn on Wi-Fi. Approve the phone’s connection request to join <b>ESP32-Graph</b>. This network works without internet.</p>
+      <button id="join" type="button">Join ESP32-Graph</button>
+      <small>Using the sketch’s default Wi-Fi password. If you changed it, join in Wi-Fi settings.</small>
+    </details>
+    </div>
+    <p id="secure" hidden>Use the installed app for Wi-Fi and live readings. The web preview can only show simulated data.</p>
+    <p id="manual" hidden>Join ESP32-Graph in Wi-Fi settings and stay connected even without internet.</p>
+    <label for="host">Board address</label>
+    <div class="row"><input id="host" type="text" value="192.168.4.1" maxlength="15" inputmode="decimal" autocomplete="off" required><small>Port 81</small></div>
+    <p id="network" role="status"></p>
+    <button id="connect" type="submit">Connect to ESP32</button>
+    <button id="demo" type="button">Use demo</button>
+    <small>Port 81 uses an unencrypted local connection. The board reports its own test mode.</small>
+  </form>
+</dialog>
+<dialog id="manage" aria-labelledby="manageTitle">
+  <form id="editor">
+    <div class="row"><h3 id="manageTitle">Saved recording</h3><button class="close" type="button" aria-label="Close">×</button></div>
+    <p id="summary"></p>
+    <label for="name">Recording name</label>
+    <input id="name" type="text" maxlength="55" required>
+    <div class="row"><button type="submit">Rename</button><button id="delete" type="button">Delete</button></div>
+    <button id="export" type="button">Save CSV</button>
+    <p role="status" id="exportStatus"></p>
+  </form>
+</dialog>
+<p role="status" id="notice" hidden></p>
+</body>
+</html>

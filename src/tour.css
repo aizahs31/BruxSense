@@ -1,0 +1,39 @@
+#replayTour{margin-top:14px}
+html.tourOpen{overflow:hidden;overscroll-behavior:none}
+#monitorTour[open]{
+  position:fixed;inset:0;transform:none;margin:0;padding:0;border:0;
+  width:100%;height:100%;max-height:none;max-width:none;overflow:hidden;overflow:clip;
+  border-radius:0;background:transparent;box-shadow:none;overscroll-behavior:none
+}
+#monitorTour::backdrop{background:transparent}
+#tourBounds{
+  position:absolute;
+  inset:calc(12px + var(--safe-area-inset-top,env(safe-area-inset-top,0px)))
+    calc(12px + var(--safe-area-inset-right,env(safe-area-inset-right,0px)))
+    calc(12px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))
+    calc(12px + var(--safe-area-inset-left,env(safe-area-inset-left,0px)))
+}
+#spotlight{
+  position:absolute;border-radius:50%;border:2px solid white;
+  box-shadow:0 0 0 4px #97caff85,0 0 0 200vmax #19223559
+}
+#tourTip{
+  position:absolute;width:min(272px,100%);max-height:100%;padding:15px 16px 9px;
+  background:#fff;color:#192235;border-radius:19px;
+  box-shadow:0 6px 24px #101f3528,0 1px 4px #101f3514
+}
+#tourTip:not([data-place=side]):before{
+  content:'';position:absolute;left:var(--arrow);width:14px;height:14px;
+  background:white;transform:translateX(-50%) rotate(45deg);border-radius:3px
+}
+#tourTip[data-place=below]:before{top:-6px}
+#tourTip[data-place=above]:before{bottom:-6px}
+#tourTitle{font-size:17px;letter-spacing:-.5px;line-height:1.25;font-weight:620}
+#tourCount{display:block;font-size:12px;font-weight:600;margin-bottom:5px}
+#tourCount:before{content:'';display:inline-block;border-radius:50%;width:7px;height:7px;background:#e44e27;margin-right:6px}
+#tourTip p{font-size:13px;line-height:1.42;margin:6px 0 8px}
+.tourButtons{display:flex;align-items:center;justify-content:flex-end;gap:6px}
+#tourTip button{background:none;border:0;min-height:40px;min-width:44px;padding:0 8px;font-size:13px}
+#tourTip #tourNext{background:#1c2330;color:white;padding-inline:18px}
+#tourTip #tourSkip{margin-right:auto;margin-left:-7px;color:#526075}
+@media(max-height:400px){#tourTip{overflow:auto;padding:10px 14px 8px}}

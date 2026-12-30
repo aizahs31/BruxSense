@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Signal Studio</string>
+    <string name="title_activity_main">Signal Studio</string>
+    <string name="package_name">app.signalstudio.monitor</string>
+    <string name="custom_url_scheme">app.signalstudio.monitor</string>
+</resources>
