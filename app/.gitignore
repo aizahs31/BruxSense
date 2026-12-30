@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.DS_Store
+*.jks
+*.keystore
+android/.kotlin/
+android/.gradle/
+android/local.properties
+ios/App/DerivedData/
+.env
+.env.*
+*.apk
+*.aab
+*.ipa
+*.p12
+*.mobileprovision
+HANDOFF.md

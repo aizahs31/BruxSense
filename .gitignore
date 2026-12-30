@@ -15,3 +15,9 @@ ios/App/DerivedData/
 *.p12
 *.mobileprovision
 HANDOFF.md
+
+secrets.h
+arduino_secrets.h
+*.bin
+*.elf
+*.csv
